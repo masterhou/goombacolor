@@ -162,14 +162,17 @@ DEPENDS	:=	$(OFILES:.o=.d)
 %.o	:	%.lz77
 	@echo $(notdir $<)
 	@$(bin2o)
+	@[ -f $(<F).o ] && mv -f $(<F).o $@ || true
 
 %.o	:	%.bin
 	@echo $(notdir $<)
 	@$(bin2o)
+	@[ -f $(<F).o ] && mv -f $(<F).o $@ || true
 
 %.o	:	%.gba
 	@echo $(notdir $<)
 	@$(bin2o)
+	@[ -f $(<F).o ] && mv -f $(<F).o $@ || true
 
 
 #---------------------------------------------------------------------------------
