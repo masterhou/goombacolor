@@ -1038,12 +1038,19 @@ restart:
 				current_save_file = NULL;
 				return 0;
 			}
+			else
+			{
+				//flushed for real: clear the autosave dirty flag so the
+				//debounce timer doesn't also fire again right afterward
+				extern u8 SRAM_DIRTY_FLAG[];
+				SRAM_DIRTY_FLAG[0] = 0;
+			}
 		}
 		compressed_save = NULL;
 		current_save_file = NULL;
 		return 1;
 	}
-	
+
 	/*
 	#if 0
 	#if LITTLESOUNDDJ
@@ -1170,6 +1177,16 @@ restart:
 	return 1;
 }
 
+void do_autosave(void)
+{
+	//called from the per-frame check in timeout.s (line0) once the SRAM
+	//debounce timer expires. backup_gb_sram(1) does no UI drawing of its
+	//own on the happy path (that's layered on by ui.c's callers), so this
+	//runs invisibly mid-gameplay the same way it already runs right after
+	//the player opens/closes the pause menu.
+	backup_gb_sram(1);
+}
+
 //make new saved sram (using XGB_SRAM contents)
 //this is to ensure that we have all info for this rom and can save it even after this rom is removed
 int save_new_sram(u8 *SRAM_SOURCE)
@@ -1228,6 +1245,14 @@ int get_saved_sram(void)
 
 	if(g_cartflags&MBC_SAV)
 	{	//if rom uses SRAM
+		//fresh SRAM just loaded for this cart: nothing dirty yet, and any
+		//leftover debounce state from a previous cart shouldn't carry over
+		{
+			extern u8 SRAM_DIRTY_FLAG[];
+			extern u32 AUTOSAVE_TIMER[];
+			SRAM_DIRTY_FLAG[0] = 0;
+			AUTOSAVE_TIMER[0] = 180; //must match AUTOSAVE_DEBOUNCE_FRAMES in equates.h (asm-only constant, not visible to C)
+		}
 		chk=checksum_this();
 		i=findstate(0,CONFIGSAVE,(stateheader**)&cfg);	//find config
 		j=findstate(chk,SRAMSAVE,&sh);	//see if packed SRAM exists

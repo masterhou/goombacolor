@@ -21,7 +21,10 @@
 	global_func wram_W_2
 	global_func echo_W
 	global_func echo_R
-	
+
+	.global SRAM_DIRTY_FLAG	@needed so sram.c's extern can link against it
+	.global AUTOSAVE_TIMER
+
 	global_func memset32_
 	global_func memcpy32_
 	global_func memset32
@@ -117,6 +120,16 @@ sram_W:	@sram write ($A000-$BFFF)
 @----------------------------------------------------------------------------
 	ldr_ r1,memmap_tbl+40
 	strb r0,[r1,addy]
+	@mark SRAM dirty and (re)arm the autosave debounce timer, so the
+	@buffered save gets flushed to the flashcart even if the player
+	@never opens the pause menu (only matters for sramsize==3 carts,
+	@see do_autosave in sram.c; harmless no-op cost for others)
+	mov r0,#1
+	ldr r1,=SRAM_DIRTY_FLAG
+	strb r0,[r1]
+	ldr r0,=AUTOSAVE_DEBOUNCE_FRAMES
+	ldr r1,=AUTOSAVE_TIMER
+	str r0,[r1]
 	mov pc,lr
 @----------------------------------------------------------------------------
 wram_W:	@wram write ($C000-$CFFF)

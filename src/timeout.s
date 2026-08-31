@@ -43,6 +43,28 @@ line0:
 
 	adr lr,line0x		@return here after doing L/R + SEL/START
 
+	@periodic SRAM autosave: if a battery-backed write is pending and the
+	@debounce timer has run out, flush it now without waiting for the
+	@player to open the pause menu (see sram_W in memory.s, do_autosave in sram.c)
+	ldr r2,=SRAM_DIRTY_FLAG
+	ldrb r2,[r2]
+	cmp r2,#0
+	beq autosave_check_done
+	ldr r2,=AUTOSAVE_TIMER
+	ldr r3,[r2]
+	subs r3,r3,#1
+	str r3,[r2]
+	bne autosave_check_done
+	ldr r2,=SRAM_DIRTY_FLAG
+	mov r3,#0
+	strb r3,[r2]
+	ldr r2,=AUTOSAVE_TIMER
+	ldr r3,=AUTOSAVE_DEBOUNCE_FRAMES
+	str r3,[r2]
+	ldr r2,=do_autosave
+	bx r2
+autosave_check_done:
+
 	tst r1,#0x300		@if L or R was pressed
 	tstne r0,#0x100
 	tstne r0,#0x200		@and both L+R are held..

@@ -171,6 +171,16 @@ RECENT_TILENUM_SIZE = 128
  ewram_canary_2 = Next - 4
  Next = ewram_canary_2
 
+@autosave: debounce timer (frames) + dirty flag for the EWRAM-buffered SRAM path (sram_W).
+@sram_W2 (direct-to-hardware writes) never touches these.
+ AUTOSAVE_TIMER = Next - 4
+ Next = AUTOSAVE_TIMER
+
+ SRAM_DIRTY_FLAG = Next - 4
+ Next = SRAM_DIRTY_FLAG
+
+ AUTOSAVE_DEBOUNCE_FRAMES = 180 @~3s @60fps of no further SRAM writes before autosaving
+
  DIRTY_TILE_BITS = Next - 48
  dirty_map_words = DIRTY_TILE_BITS - 64
  Next = dirty_map_words

@@ -53,6 +53,7 @@ int using_flashcart(void);
 void quickload(void);
 void quicksave(void);
 int backup_gb_sram(int called_from);
+void do_autosave(void);
 int save_new_sram(u8 *SRAM_SOURCE);
 int get_saved_sram(void);
 void register_sram_owner(void);
